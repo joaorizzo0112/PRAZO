@@ -1,0 +1,1 @@
+{ "name": "prazo", "version": "1.0.0", "private": true, "description": "Prazo — jogo de palavras no navegador", "scripts": { "test": "node --test" } }

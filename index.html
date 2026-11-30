@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfcfd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151a" media="(prefers-color-scheme: dark)">
+<title>Prazo</title>
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg?v=12" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png?v=12">
+<link rel="stylesheet" href="style.css?v=12">
+</head>
+<body>
+<header>
+  <div class="modos" role="group" aria-label="Modo de jogo">
+    <button id="btn-diario" class="chip" aria-pressed="true">Diário</button>
+    <button id="btn-livre" class="chip" aria-pressed="false">Livre</button>
+  </div>
+  <h1>Prazo</h1>
+  <div class="acoes">
+    <button id="btn-stats" class="icone" aria-label="Estatísticas">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="4" width="4" height="17" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/></svg>
+    </button>
+    <button id="btn-ajuda" class="icone" aria-label="Como jogar">?</button>
+  </div>
+  <div id="blitz-bar" hidden aria-hidden="true"><div id="blitz-fill"></div></div>
+</header>
+
+<main>
+  <div id="sub-barra" class="sub-barra" hidden>
+    <span id="badge-modo"></span>
+    <span id="blitz-combo" hidden>0×</span>
+    <span id="blitz-tempo" hidden>01:30</span>
+  </div>
+  <div id="grade" role="grid" aria-label="Tentativas"></div>
+  <div id="teclado" aria-label="Teclado"></div>
+  <footer>
+    <a href="https://github.com/joaorizzo0112" target="_blank" rel="noopener noreferrer" aria-label="GitHub de joaorizzo0112">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      joaorizzo0112
+    </a>
+    <div class="rodape-acoes">
+      <button id="btn-limpar" type="button" title="Limpar linha atual">Limpar</button>
+      <button id="btn-dica" type="button">Dica</button>
+      <button id="btn-ajustes" type="button">Ajustes</button>
+    </div>
+  </footer>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlg-ajuda"><div class="conteudo">
+  <h2 id="ajuda-titulo">Como jogar</h2>
+  <p id="ajuda-intro">Descubra a palavra de 5 letras em 6 tentativas. Cada palpite precisa ser uma palavra válida. Acentos e cedilha são opcionais ao digitar.</p>
+  <div class="exemplo"><span class="tile certo">P</span><span class="tile">R</span><span class="tile">A</span><span class="tile">Z</span><span class="tile">O</span></div>
+  <p id="ajuda-ex1"><b>P</b> está na palavra e na posição certa.</p>
+  <div class="exemplo"><span class="tile">V</span><span class="tile presente">E</span><span class="tile">N</span><span class="tile">T</span><span class="tile">O</span></div>
+  <p id="ajuda-ex2"><b>E</b> está na palavra, mas em outra posição.</p>
+  <div class="exemplo"><span class="tile">C</span><span class="tile">A</span><span class="tile ausente">S</span><span class="tile">A</span><span class="tile">L</span></div>
+  <p id="ajuda-ex3"><b>S</b> não está na palavra.</p>
+  <p id="ajuda-modos" class="suave">Modo <b>Diário</b>: uma palavra por dia. Modo <b>Livre</b>: palavras ilimitadas de 4 a 6 letras, com maratona no Blitz (+10s por acerto e +8s por palpite válido).</p>
+  <form method="dialog"><button id="ajuda-ok" class="primario">Entendi</button></form>
+</div></dialog>
+
+<dialog id="dlg-stats"><div class="conteudo">
+  <h2 id="st-titulo">Estatísticas</h2>
+  <div class="numeros">
+    <div><strong id="st-jogos">0</strong><span id="st-lbl-jogos">jogos</span></div>
+    <div><strong id="st-vit">0%</strong><span id="st-lbl-vit">vitórias</span></div>
+    <div><strong id="st-seq">0</strong><span id="st-lbl-seq">sequência</span></div>
+    <div><strong id="st-melhor">0</strong><span id="st-lbl-melhor">melhor</span></div>
+  </div>
+  <p class="suave" id="st-media"></p>
+  <p class="suave" id="st-blitz-recorde"></p>
+  <h3 id="st-h-dist">Acertos por tentativa</h3>
+  <div id="st-dist"></div>
+  <p class="suave" id="st-tempo"></p>
+  <h3 id="st-h-cal">Histórico do mês</h3>
+  <div id="st-cal" class="cal"></div>
+  <h3 id="st-h-conq">Conquistas</h3>
+  <div id="st-conq"></div>
+  <form method="dialog"><button id="st-fechar" class="primario">Fechar</button></form>
+</div></dialog>
+
+<dialog id="dlg-fim"><div class="conteudo">
+  <h2 id="fim-titulo"></h2>
+  <p id="fim-texto"></p>
+  <div id="fim-resumo" class="resumo-chips"></div>
+  <p id="fim-def" class="def" hidden></p>
+  <p id="fim-prox-linha" class="suave"><span id="fim-prox-lbl">Próxima palavra em</span> <b id="fim-prox">--:--:--</b></p>
+  <div class="botoes">
+    <button id="fim-share" class="primario">Compartilhar</button>
+    <button id="fim-novo" class="secundario"></button>
+    <button id="fim-desafio" class="secundario" hidden></button>
+  </div>
+  <a id="fim-dic" class="link" target="_blank" rel="noopener noreferrer">Ver significado no Dicio</a>
+  <form method="dialog"><button id="fim-fechar" class="link">Fechar</button></form>
+</div></dialog>
+
+<dialog id="dlg-ajustes"><div class="conteudo">
+  <h2 id="aj-titulo">Ajustes</h2>
+  <div class="opc">
+    <span><span id="aj-idioma-lbl">Idioma das palavras</span><small id="aj-idioma-desc">PT-BR, EN+PT-BR ou EN</small></span>
+    <div class="seg seg-idioma" role="group" aria-label="Idioma">
+      <button type="button" class="lang-btn" data-lang="pt">PT-BR</button>
+      <button type="button" class="lang-btn" data-lang="misto">EN+PT-BR</button>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+  <div class="opc">
+    <span><span id="aj-tam-lbl">Letras no modo Livre</span><small id="aj-tam-desc">Tamanho das palavras sorteadas</small></span>
+    <div class="seg" role="group" aria-label="Tamanho da palavra">
+      <button type="button" class="seg-btn" data-tam="4">4</button>
+      <button type="button" class="seg-btn" data-tam="5">5</button>
+      <button type="button" class="seg-btn" data-tam="6">6</button>
+    </div>
+  </div>
+  <label class="opc"><span><span id="aj-blitz-lbl">Modo Blitz (Livre)</span><small id="aj-blitz-desc">90s no relógio (+8s por palpite, +10s por acerto)</small></span><input type="checkbox" id="aj-blitz"></label>
+  <label class="opc"><span><span id="aj-dificil-lbl">Modo difícil</span><small id="aj-dificil-desc">Letras reveladas devem ser reutilizadas</small></span><input type="checkbox" id="aj-dificil"></label>
+  <label class="opc"><span><span id="aj-som-lbl">Efeitos sonoros</span><small id="aj-som-desc">Sons sintetizados ao digitar e concluir</small></span><input type="checkbox" id="aj-som"></label>
+  <label class="opc"><span><span id="aj-vib-lbl">Vibração</span><small id="aj-vib-desc">Em erros e vitória, no celular</small></span><input type="checkbox" id="aj-vib"></label>
+  <label class="opc"><span><span id="aj-dalt-lbl">Modo daltônico</span><small id="aj-dalt-desc">Símbolos nas peças e cores alternativas</small></span><input type="checkbox" id="aj-dalt"></label>
+  <label class="opc"><span><span id="aj-contraste-lbl">Alto contraste</span></span><input type="checkbox" id="aj-contraste"></label>
+  <form method="dialog"><button id="aj-fechar" class="primario">Fechar</button></form>
+</div></dialog>
+
+<script src="palavras.js?v=12"></script>
+<script src="logica.js?v=12"></script>
+<script src="app.js?v=12"></script>
+</body>
+</html>
