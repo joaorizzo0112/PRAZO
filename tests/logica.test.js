@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-const fs = require('fs'), vm = require('vm'), P = require('../logica.js');
+const fs = require('fs'), vm = require('vm'), P = require('../js/logica.js');
 const est = (r, c, ac) => P.avaliar(r, c, ac).map(x => x.e);
 const novoSalvo = () => ({ stats: { jogos: 0, vitorias: 0, seq: 0, melhor: 0, dist: [0, 0, 0, 0, 0, 0] }, histDias: {}, ultimaVitoria: null });
 
@@ -56,7 +56,7 @@ test('desafio por link: ida e volta e entradas inválidas', () => {
 });
 
 test('palavras.js: listas consistentes', () => {
-  const { RESPOSTAS, VALIDAS } = vm.runInNewContext(fs.readFileSync(__dirname + '/palavras.js', 'utf8') + '\n({ RESPOSTAS, VALIDAS })');
+  const { RESPOSTAS, VALIDAS } = vm.runInNewContext(fs.readFileSync(__dirname + '/../js/palavras.js', 'utf8') + '\n({ RESPOSTAS, VALIDAS })');
   const val = new Set([...VALIDAS].map(P.norm));
   for (const n of [4, 5, 6]) {
     const lista = RESPOSTAS[n];
