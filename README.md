@@ -1,172 +1,340 @@
 # Prazo
 
-**Jogo de palavras diário e ilimitado para o navegador — zero dependências, offline-first e instalável (PWA).**
+> **Jogo de palavras em português para o navegador — zero dependências, funciona offline e instala como app (PWA).**
 
-[![Testes CI](https://img.shields.io/github/actions/workflow/status/joaorizzo0112/PRAZO/testes.yml?label=CI%20TESTS&style=flat-square&labelColor=353535)](https://github.com/joaorizzo0112/PRAZO/actions/workflows/testes.yml)
-[![Linguagem: JavaScript](https://img.shields.io/badge/LANGUAGE-JavaScript-EAB308?style=flat-square&labelColor=353535)](https://developer.mozilla.org/docs/Web/JavaScript)
-![Frontend: HTML5 & CSS3](https://img.shields.io/badge/FRONTEND-HTML5%20%26%20CSS3-3776AB?style=flat-square&labelColor=353535)
-![Plataforma: Web / PWA](https://img.shields.io/badge/PLATFORM-Web%20%2F%20PWA-4472C4?style=flat-square&labelColor=353535)
-![Modos: Diário, Livre & Blitz](https://img.shields.io/badge/MODES-Di%C3%A1rio%20%7C%20Livre%20%7C%20Blitz-7952B3?style=flat-square&labelColor=353535)
+[![CI Tests](https://img.shields.io/github/actions/workflow/status/joaorizzo0112/PRAZO/testes.yml?label=CI%20TESTS&style=flat-square&labelColor=353535)](https://github.com/joaorizzo0112/PRAZO/actions/workflows/testes.yml)
+[![License: MIT](https://img.shields.io/github/license/joaorizzo0112/PRAZO?style=flat-square&labelColor=353535)](LICENSE)
+![Language: JavaScript](https://img.shields.io/badge/LANGUAGE-JavaScript-EAB308?style=flat-square&labelColor=353535)
+![Platform: Web / PWA](https://img.shields.io/badge/PLATFORM-Web%20%2F%20PWA-4472C4?style=flat-square&labelColor=353535)
+![Modes: Diário, Livre & Blitz](https://img.shields.io/badge/MODES-Di%C3%A1rio%20%7C%20Livre%20%7C%20Blitz-7952B3?style=flat-square&labelColor=353535)
 
 [![Jogar Online](https://img.shields.io/badge/PLAY-GitHub%20Pages-22C55E?style=flat-square&labelColor=353535)](https://joaorizzo0112.github.io/PRAZO/)
 [![Reportar Bug](https://img.shields.io/badge/ISSUES-Reportar%20Bug-EF4444?style=flat-square&labelColor=353535)](https://github.com/joaorizzo0112/PRAZO/issues)
-
-[Sobre](#sobre-o-projeto) · [Funcionalidades](#funcionalidades) · [Palavras](#banco-de-palavras) · [Arquitetura](#arquitetura-e-estrutura) · [Executar](#como-executar-localmente) · [Testes](#testes-automatizados) · [Offline](#versão-offline-arquivo-único) · [Tecnologias](#tecnologias-utilizadas) · [Autor](#autor)
+[![Versão Offline](https://img.shields.io/badge/OFFLINE-Arquivo%20%C3%9Anico-FF8C00?style=flat-square&labelColor=353535)](#vers%C3%A3o-offline-arquivo-%C3%BAnico)
 
 ---
 
-<p align="center">
-  <img src="assets/og-image.png" alt="Prazo — jogo de palavras em português" width="700">
-</p>
+## Capturas de Tela
+ 
+| Demo | Modo Livre | Como Jogar | Ajustes |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/demo.gif" alt="Demonstração do Prazo" width="300"> | <img src="docs/livre.png" alt="Modo Livre" width="300"> | <img src="docs/como-jogar.png" alt="Como Jogar" width="300"> | <img src="docs/ajustes.png" alt="Ajustes" width="300"> |
 
-<p align="center">
-  <img src="docs/demo.gif" alt="Demonstração do Prazo" width="300">
-</p>
+---
 
-| Modo Livre | Como Jogar | Ajustes |
-| :---: | :---: | :---: |
-| <img src="docs/livre.png" alt="Modo Livre" width="260"> | <img src="docs/como-jogar.png" alt="Como Jogar" width="260"> | <img src="docs/ajustes.png" alt="Ajustes" width="260"> |
+## Indice
+
+- [Sobre](#sobre-o-projeto)
+- [Como Jogar](#como-jogar)
+- [Atalhos do Teclado](#atalhos-do-teclado)
+- [Funcionalidades](#funcionalidades)
+- [Instalar no Celular](#instalar-no-celular)
+- [Seus Dados](#seus-dados)
+- [Banco de Palavras](#banco-de-palavras)
+- [Arquitetura](#arquitetura-e-estrutura)
+- [Desenvolvimento](#desenvolvimento)
+- [Versao Offline](#versao-offline-arquivo-unico)
+- [Proximos Passos](#proximos-passos)
+- [Tecnologias](#tecnologias-utilizadas)
+- [Licenca](#licenca)
+
+---
 
 ## Sobre o Projeto
 
-O **Prazo** é um jogo de dedução de palavras inspirado no *Termo* e no *Wordle*, desenvolvido inteiramente com **HTML, CSS e JavaScript puros**. Sem bundlers, frameworks ou servidores externos, o projeto foca em performance instantânea, acessibilidade e arquitetura limpa, separando as regras de negócio da manipulação de interface.
+O **Prazo** é um jogo de dedução de palavras inspirado no *Termo* e no *Wordle*, feito inteiramente com **HTML, CSS e JavaScript puros**:
+
+- **Sem frameworks** — nada de React, Vue, Svelte ou bundlers
+- **Sem servidor** — roda 100% no navegador do jogador
+- **Offline-first** — Service Worker com estratégia *stale-while-revalidate*
+- **Instalavel (PWA)** — adiciona à tela inicial no Android e iOS
+- **Testavel** — lógica pura isolada da UI, testada com `node:test`
+- **Acessivel** — modo daltônico, alto contraste, `prefers-reduced-motion`, temas claro/escuro automáticos
+
+---
+
+## Como Jogar
+
+Descubra a palavra secreta em **até 6 tentativas**. Cada palpite deve ser uma palavra válida do dicionário.
+
+### Cores das peças
+
+| Cor | Significado |
+| :---: | :--- |
+| **Verde** | A letra está na palavra **e** na posição correta |
+| **Amarelo** | A letra está na palavra, **mas em outra posição** |
+| **Cinza** | A letra **não** está na palavra |
+
+> **Dica:** Acentos e cedilha são **opcionais** ao digitar — o jogo preenche a grafia correta automaticamente.
+
+---
+
+## Atalhos do Teclado
+
+| Tecla | Ação |
+| :--- | :--- |
+| `A–Z` | Digita na posição do cursor |
+| `Enter` | Envia o palpite |
+| `Backspace` | Apaga a letra anterior |
+| `←` `→` | Move o cursor na linha atual |
+| `Esc` | Limpa a linha atual |
+| `Tab` | Navega entre botões e elementos |
+
+> Em dispositivos móveis, use o teclado virtual na tela.
 
 ---
 
 ## Funcionalidades
 
 ### Modos de Jogo
-- **Modo Diário:** Uma palavra única por dia para todos os jogadores, sincronizada localmente por um algoritmo de hash baseado na data.
-- **Modo Livre:** Partidas ilimitadas com palavras de **4, 5 ou 6 letras**.
-- **Modo Blitz:** Maratona contra o relógio dentro do modo Livre — comece com **90 segundos** e ganhe **+8s** por palpite válido e **+10s** a cada palavra descoberta.
-- **Desafio por Link:** Gere uma URL codificada com uma palavra escolhida por você e envie para desafiar amigos.
 
-### Jogabilidade & Dicionários
-- **Multi-idioma:** Suporte a bancos de palavras em **PT-BR**, **EN** (lista pequena) ou **EN+PT-BR**. Veja [Banco de Palavras](#banco-de-palavras).
-- **Digitação Inteligente:** Não exige acentos ou cedilha ao digitar; o sistema normaliza o palpite e preenche a grafia correta automaticamente.
-- **Regras Fiéis:** Tratamento preciso de letras repetidas, **Modo Difícil** (obriga a reutilizar dicas já reveladas), **Dica** (1 por partida), cursor clicável para edição livre na linha e botão **Limpar**.
+| Modo | Descrição |
+| :--- | :--- |
+| **Diário** | Uma palavra por dia, igual para todos. Calculada por hash da data local — sem servidor, troca à meia-noite do fuso de cada jogador. |
+| **Livre** | Partidas ilimitadas com palavras de **4, 5 ou 6 letras**. Escolha o tamanho nas configurações. |
+| **Blitz** | Maratona contra o relógio dentro do modo Livre. Começa com **90 s**; **+8 s** por palpite válido, **+10 s** por palavra descoberta (máx. 90 s). |
+| **Desafio por Link** | Gere uma URL com uma palavra escolhida por você (`#d=token`) e envie para desafiar amigos. |
 
-### Progresso & Acessibilidade
-- **Estatísticas Completas:** Histórico mensal em calendário, sequência atual e recorde de vitórias, distribuição de tentativas, melhor tempo e sistema de conquistas (salvos em `localStorage`).
-- **Compartilhamento:** Resumo visual em grade de emojis com integração nativa à **Web Share API** em dispositivos móveis.
-- **Inclusão & Experiência:** Modo daltônico (ícones de apoio nas peças e paleta de alto contraste), tema claro/escuro automático, efeitos sonoros sintetizados via **Web Audio API** e feedback tátil (vibração).
-- **PWA & Offline:** Instalável na tela inicial e totalmente jogável sem internet graças ao **Service Worker**.
+### Idiomas & Dicionarios
+
+- **PT-BR** — português brasileiro (lista completa)
+- **EN** — inglês (lista pequena embutida: 56 palavras)
+- **EN+PT-BR** — modo bilíngue combinando as duas listas
+
+### Acessibilidade & Experiencia
+
+- **Modo daltônico** — símbolos nas peças + paleta alternativa
+- **Alto contraste** — para melhor legibilidade
+- **Tema claro/escuro automático** — respeita `prefers-color-scheme`
+- **Respeita `prefers-reduced-motion`** — desativa animações se solicitado
+- **Efeitos sonoros sintetizados** (Web Audio API) — digitação, acerto, erro, vitória
+- **Vibração no celular** — feedback tátil em erros e vitória
+- **Tudo desligável** nas configurações
+
+### Progresso & Compartilhamento
+
+- **Estatísticas completas** — calendário mensal, sequência atual/recorde, distribuição de tentativas, melhor tempo, conquistas
+- **Compartilhamento** — grade de emojis (verde/amarelo/cinza) + Web Share API nativa no mobile
+- **Definições** — 474 palavras mostram o significado ao final; demais linkam para o Dicio / Merriam-Webster
+
+### PWA & Offline
+
+- **Instalável** na tela inicial (Chrome Android, Safari iOS)
+- **Funciona 100% offline** após primeira visita
+- **Atualizações em segundo plano** — avisa quando nova versão estiver pronta
+
+---
+
+## Instalar no Celular
+
+O Prazo é um **PWA (Progressive Web App)** — não precisa de loja de aplicativos.
+
+### Android (Chrome / Edge / Firefox)
+
+1. Abra o jogo no navegador
+2. Toque no menu (tres pontos) → **Instalar app** ou **Adicionar à tela inicial**
+3. Confirme a instalação
+
+### iPhone / iPad (Safari **obrigatório**)
+
+1. Abra no **Safari** (não funciona no Chrome/iOS)
+2. Toque no botao de compartilhar
+3. Role para baixo → **Adicionar à Tela de Início**
+4. Toque em **Adicionar**
+
+> **Importante:** Abra o jogo **pelo menos uma vez com internet** para que o Service Worker guarde todos os arquivos no aparelho. Depois disso, abre e funciona offline.
+
+---
+
+## Seus Dados
+
+| Dado | Onde fica | Observação |
+| :--- | :--- | :--- |
+| Estatísticas, histórico, conquistas, ajustes, partida do Diário em andamento | `localStorage` do navegador | Sem conta, sem servidor, sem rastreadores |
+| Partida em andamento do modo Livre | **Não é salva** | Se recarregar a página, a partida se perde. O resultado entra nas estatísticas ao terminar. |
+| Backup de dados corrompidos | Chave `...-corrompido` | Se o `localStorage` estiver ilegível, o jogo guarda uma cópia antes de recomeçar |
+
+> **Nota iOS:** No iPhone, o Safari e o app instalado na Tela de Início **guardam dados separadamente**. Progresso num não passa pro outro.
 
 ---
 
 ## Banco de Palavras
 
-O arquivo [`js/palavras.js`](js/palavras.js) guarda duas listas por tamanho de palavra: as **respostas** (o que o jogo pode sortear) e os **palpites aceitos** (o que você pode digitar).
+O arquivo [`js/palavras.js`](js/palavras.js) contém duas listas por tamanho:
 
-| Tamanho | Respostas possíveis | Palpites aceitos |
+| Tamanho | Respostas (sorteáveis) | Palpites Aceitos (válidos) |
 | :---: | :---: | :---: |
 | 4 letras | 543 | 3.887 |
 | 5 letras | 1.493 | 13.193 |
 | 6 letras | 716 | 12.758 |
 | **Total (PT-BR)** | **2.752** | **29.838** |
 
-- **Respostas curadas:** palavras-base comuns do português brasileiro, sem plurais nem conjugações. O modo Diário sorteia da lista de 5 letras; o Livre, da lista do tamanho escolhido.
-- **Palpites generosos:** além das respostas, aceitam-se plurais, femininos, conjugações verbais e palavras menos comuns, para que uma palavra válida não seja recusada.
-- **Acentos automáticos:** 4.682 palavras ficam guardadas com acento. Você digita sem, e o jogo preenche a grafia correta.
-- **Definições:** 474 palavras mostram a definição na tela de fim de jogo; para as demais, há o link para o Dicio.
-- **Inglês:** o modo EN usa uma lista embutida pequena, com 56 palavras (20 de 4 letras, 20 de 5 e 16 de 6). Para ampliar, defina `RESPOSTAS_EN` e `VALIDAS_EN` em `palavras.js`. O modo EN+PT-BR combina as duas listas.
-- **Origem da lista de palpites:** dicionários e listas de frequência de português brasileiro de código aberto ([pythonprobr/palavras](https://github.com/pythonprobr/palavras), [fserb/pt-br](https://github.com/fserb/pt-br) e [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords)), filtradas por tamanho e uso.
-- **Consistência:** os testes automáticos garantem que toda resposta também é um palpite válido e que não há duplicatas.
+### Detalhes
+
+- **Respostas:** palavras-base comuns do PT-BR, sem plurais nem conjugações. O Diário usa a lista de 5 letras; o Livre usa a do tamanho escolhido.
+- **Palpites generosos:** aceitam plurais, femininos, conjugações e palavras menos comuns — para não recusar uma palavra válida.
+- **Acentos automáticos:** 4.682 palavras guardadas com acento. Você digita sem, o jogo corrige.
+- **Definições:** 474 palavras mostram significado no fim da partida; as demais linkam para o Dicio.
+- **Inglês:** 56 palavras embutidas (20 de 4, 20 de 5, 16 de 6). Para ampliar, defina `RESPOSTAS_EN` e `VALIDAS_EN` em `palavras.js`.
+- **Origem:** dicionários open source ([pythonprobr/palavras](https://github.com/pythonprobr/palavras), [fserb/pt-br](https://github.com/fserb/pt-br), [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords)), filtradas por tamanho e frequência.
+- **Consistência garantida por testes:** toda resposta é um palpite válido; sem duplicatas.
 
 ---
 
 ## Arquitetura e Estrutura
 
-O projeto foi organizado para isolar a lógica pura do jogo da camada de interface, permitindo testes unitários nativos sem necessidade de emular o DOM:
+A lógica pura fica separada da interface — permite testes unitários nativos sem emular DOM:
 
 ```text
 PRAZO/
 ├── .github/
 │   └── workflows/
-│       └── testes.yml          # Pipeline de CI rodando testes a cada push
+│       └── testes.yml          # CI: sintaxe + testes a cada push
 ├── assets/
-│   ├── icons/                  # Favicons (.ico, .svg) e ícones do PWA (192px, 512px e maskable)
-│   └── og-image.png            # Imagem de pré-visualização ao compartilhar o link
-├── docs/                       # Capturas de tela e GIF usados neste README
+│   ├── icons/                  # Favicons + ícones PWA (192, 512, maskable)
+│   └── og-image.png            # Preview ao compartilhar link
 ├── css/
-│   └── style.css               # Design system, temas, animações e responsividade
+│   └── style.css               # Design system, temas, animações, responsivo
+├── docs/                       # Screenshots e GIF do README
 ├── js/
-│   ├── palavras.js             # Dicionários curados (respostas e palpites válidos)
-│   ├── logica.js               # Motor puro: validação, repetição de letras, streaks e links
-│   └── app.js                  # Controlador de DOM, estado, áudio, armazenamento e PWA
+│   ├── palavras.js             # Dicionários (respostas, palpites, definições)
+│   ├── logica.js               # Motor puro: avaliação, letras repetidas, streaks, links
+│   └── app.js                  # UI, estado, áudio, storage, PWA
 ├── scripts/
-│   └── gerar-offline.js        # Gera um HTML único (tudo embutido) para jogar sem internet
+│   └── gerar-offline.js        # Gera HTML único com tudo embutido
 ├── tests/
-│   ├── logica.test.js          # Testes unitários da lógica pura (node:test)
-│   └── integridade.test.js     # Caminhos, manifest, service worker, ids e traduções
-├── index.html                  # Marcação semântica e diálogos nativos (<dialog>)
-├── manifest.webmanifest        # Metadados de instalação do Progressive Web App
-├── sw.js                       # Estratégia de cache e funcionamento offline
-├── package.json                # Metadados do projeto
-├── LICENSE                     # Licença MIT
-└── README.md                   # Documentação
+│   ├── logica.test.js          # Testes unitários da lógica (node:test)
+│   └── integridade.test.js     # Caminhos, manifest, SW, versões, ids, traduções
+├── index.html                  # HTML semântico + <dialog> nativos
+├── manifest.webmanifest        # Metadados PWA
+├── sw.js                       # Service Worker (stale-while-revalidate)
+├── package.json                # Scripts: check, test, offline
+├── LICENSE                     # MIT
+└── README.md
 ```
 
----
+### Separação de responsabilidades
 
-## Como Executar Localmente
-
-1. **Clone o repositório:**
-   ```bash
-   git clone https://github.com/joaorizzo0112/PRAZO.git
-   cd PRAZO
-   ```
-
-2. **Inicie um servidor local** *(necessário para ativar o Service Worker e testar o modo offline)*:
-   ```bash
-   python -m http.server 8000
-   ```
-   Acesse `http://localhost:8000` no navegador (ou utilize a extensão **Live Server** no VS Code).
+| Arquivo | Responsabilidade |
+| :--- | :--- |
+| `logica.js` | Regras do jogo puras (funções exportadas, testáveis no Node) |
+| `app.js` | DOM, eventos, estado, áudio, `localStorage`, registro do SW |
+| `palavras.js` | Dados estáticos (arrays/objetos congelados) |
 
 ---
 
-## Testes Automatizados
+## Desenvolvimento
 
-Os testes cobrem a avaliação de palpites (incluindo acentuação e letras duplicadas), regras do modo difícil, cálculo de sequências, codificação de desafios por link e integridade dos dicionários.
+### Pré-requisitos
 
-Para rodar localmente (requer **Node.js 18+**):
+- **Node.js 18+** (para testes e geração offline)
+- **Python 3** ou **VS Code + Live Server** (para servidor local)
+
+### Executar Localmente
 
 ```bash
-node --test
+# 1. Clone o repositório
+git clone https://github.com/joaorizzo0112/PRAZO.git
+cd PRAZO
+
+# 2. Inicie um servidor local (necessário para Service Worker)
+python3 -m http.server 8000
+# ou: npx serve .
+# ou: use a extensão "Live Server" no VS Code
+
+# 3. Acesse http://localhost:8000
 ```
 
-Os **testes de integridade** (`tests/integridade.test.js`) garantem que todo arquivo citado no `index.html`, no manifest e no cache offline existe (evitando regressões como um `sw.js` fora do lugar), que a versão do cache (`sw.js`) é a mesma dos arquivos do `index.html` (`?v=`), que o gerador da versão offline produz um arquivo único válido e que as mensagens em PT e EN têm as mesmas chaves.
+> O servidor local é **obrigatório** para o Service Worker registrar e para testar o modo offline.
 
-A checagem de sintaxe roda com `npm run check`.
+### Testes e Checagens
+
+```bash
+# Checagem de sintaxe (todos os arquivos JS)
+npm run check
+
+# Testes automatizados (node:test)
+npm test
+```
+
+**O que os testes cobrem:**
+
+- Avaliação de palpites (acentos, letras duplicadas, casos de borda)
+- Regras do Modo Dificil
+- Calculo de sequencias (vitorias, derrotas, multiplos idiomas no mesmo dia)
+- Codificacao/decodificacao de desafio por link (com acentos)
+- Consistência dos dicionários (tamanho, validade, sem duplicatas)
+- Integridade: arquivos citados existem, versões batem, offline gera HTML valido, chaves PT/EN iguais
+
+### Publicar Nova Versão
+
+Como o SW usa *stale-while-revalidate*, quem já instalou só vê a novidade após recarregar. A cada release:
+
+1. **Atualize a versão** em dois lugares (devem ser iguais):
+   - `sw.js` → `const V = 'prazo-vN'`
+   - `index.html` → todos os `?v=N` (CSS, JS, ícones)
+2. Rode `npm run check && npm test`
+3. Faça `git commit` e `git push`
+4. O GitHub Pages publica automaticamente; jogadores recebem aviso de "Nova versão disponível"
+
+> O teste de integridade falha se as versões do SW e do HTML divergirem.
 
 ---
 
-## Versão Offline (arquivo único)
+## Versao Offline (Arquivo Unico)
 
-Para jogar sem internet (por exemplo, no celular), gere um único arquivo HTML com CSS, JavaScript, palavras e ícone embutidos:
+Para jogar sem depender do site (ex.: repassar como arquivo único), gere um HTML com **CSS, JS, palavras e ícone embutidos**:
 
 ```bash
 npm run offline
 ```
 
-O arquivo sai em `dist/prazo-offline.html`. Basta copiá-lo para o aparelho e abri-lo no navegador. Em alguns navegadores de celular, arquivos locais não guardam o progresso (estatísticas); o jogo funciona normalmente, só não lembra. Os links de definição (Dicio e Merriam-Webster) exigem internet.
+O arquivo sai em **`dist/prazo-offline.html`** — basta copiar para o celular e abrir no navegador.
+
+| Limitações do arquivo offline |
+| :--- |
+| Em alguns navegadores mobile, `localStorage` **não persiste** em `file://` (progresso não salva) |
+| Links de definição (Dicio, Merriam-Webster) exigem internet |
+| Para uso diário, o **PWA instalado** é a melhor opção |
+
+---
+
+## Proximos Passos
+
+Ideias em aberto — **contribuicoes sao bem-vindas!**
+
+- [ ] **Revisar lista de respostas do Diário** — remover flexões (femininos, conjugações) e palavras obscuras. Como o sorteio depende da lista, o ideal é fazer isso **uma vez** e depois mantê-la fixa.
+- [ ] **Exportar/importar progresso** (JSON) + solicitar armazenamento persistente (`navigator.storage.persist()`)
+- [ ] **Salvar partida em andamento do modo Livre** no `localStorage`
+- [ ] **Avisar** quando o navegador bloquear gravação (modo privado, storage cheio, etc.)
+- [ ] Mover sorteio do dia e montagem dos bancos para `logica.js` com testes
+- [ ] Teste de fumaça no navegador (Playwright) no CI
 
 ---
 
 ## Tecnologias Utilizadas
 
-- **Core:** HTML5 Semântico, CSS3 (Custom Properties, Grid/Flexbox), JavaScript ES6+
-- **APIs Nativas do Navegador:** Web Audio API, Web Share API, Vibration API, Service Workers, Web Storage (`localStorage`)
-- **Qualidade & Automação:** Node.js Native Test Runner (`node:test`) & GitHub Actions
+| Categoria | Tecnologias |
+| :--- | :--- |
+| **Core** | HTML5 semântico, CSS3 (Custom Properties, Grid/Flexbox), JavaScript ES6+ |
+| **APIs Nativas** | Service Workers, Web Storage (`localStorage`), Web Audio API, Web Share API, Vibration API |
+| **Qualidade & CI** | Node.js Native Test Runner (`node:test`), GitHub Actions |
+| **PWA** | Web App Manifest, `stale-while-revalidate` caching strategy |
 
 ---
 
-## Licença
+## Licenca
 
-Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
+Distribuído sob a licença **MIT**. Veja o arquivo [LICENSE](LICENSE).
 
 ---
 
 ## Autor
 
 Desenvolvido por **João Rizzo** ([@joaorizzo0112](https://github.com/joaorizzo0112)).
+
+---
+
+<p align="center">
+  <sub>Feito com cafe e coracao — se gostou, deixe uma estrela no repositorio!</sub>
+</p>
