@@ -336,5 +336,5 @@ Desenvolvido por **João Rizzo** ([@joaorizzo0112](https://github.com/joaorizzo0
 ---
 
 <p align="center">
-  <sub>Feito com cafe e coracao — se gostou, deixe uma estrela no repositorio!</sub>
+  <sub>Feito com insônia e coração — se gostou, deixe uma estrela no repositorio!</sub>
 </p>
