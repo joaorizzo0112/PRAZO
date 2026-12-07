@@ -1,1 +1,12 @@
-{ "name": "prazo", "version": "1.0.0", "private": true, "description": "Prazo — jogo de palavras no navegador", "scripts": { "test": "node --test" } }
+{
+  "name": "prazo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prazo — jogo de palavras em português para o navegador",
+  "license": "MIT",
+  "scripts": {
+    "check": "node --check js/app.js && node --check js/logica.js && node --check js/palavras.js && node --check sw.js && node --check scripts/gerar-offline.js",
+    "test": "node --test",
+    "offline": "node scripts/gerar-offline.js"
+  }
+}

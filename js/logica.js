@@ -44,10 +44,10 @@ const Prazo = (() => {
 
   // Desafio por link: "#d=<token>" com idioma e palavra (base64 url-safe).
   const codificarDesafio = (idioma, resp) =>
-    btoa(unescape(encodeURIComponent(`${idioma}|${resp}`))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    btoa(String.fromCharCode(...new TextEncoder().encode(`${idioma}|${resp}`))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   function lerDesafio(token) {
     try {
-      const raw = decodeURIComponent(escape(atob(token.replace(/-/g, '+').replace(/_/g, '/'))));
+      const raw = new TextDecoder().decode(Uint8Array.from(atob(token.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
       const [idioma, resp] = raw.split('|'), n = [...norm(resp || '')].length;
       if (!['pt', 'misto', 'en'].includes(idioma) || n < 4 || n > 6 || !/^[a-zà-ú]+$/i.test(resp)) return null;
       return { idioma, resp };
