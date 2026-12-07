@@ -51,7 +51,7 @@ test('modo difícil: aponta a regra violada', () => {
 });
 
 test('desafio por link: ida e volta e entradas inválidas', () => {
-  assert.deepEqual(P.lerDesafio(P.codificarDesafio('pt', 'ônibus')), { idioma: 'pt', resp: 'ônibus' });
+  for (const w of ['ônibus', 'limão', 'maçã']) assert.deepEqual(P.lerDesafio(P.codificarDesafio('pt', w)), { idioma: 'pt', resp: w });
   for (const t of [P.codificarDesafio('xx', 'prazo'), P.codificarDesafio('pt', 'ab'), P.codificarDesafio('pt', 'pra2o'), '###', '']) assert.equal(P.lerDesafio(t), null);
 });
 

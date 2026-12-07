@@ -10,6 +10,7 @@ const LINHAS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 const I18N = {
   pt: {
     htmlLang: 'pt-BR',
+    toqueDeNovo: 'Toque de novo para confirmar.',
     desafiar: 'Desafiar amigo', desafioCopiado: 'Link do desafio copiado', desafioRecebido: 'Desafio de um amigo: descubra a palavra!', desafioInvalido: 'Link de desafio inválido',
     diario: 'Diário',
     livre: 'Livre',
@@ -92,6 +93,7 @@ const I18N = {
   },
   en: {
     htmlLang: 'en',
+    toqueDeNovo: 'Tap again to confirm.',
     desafiar: 'Challenge a friend', desafioCopiado: 'Challenge link copied', desafioRecebido: "A friend's challenge: guess the word!", desafioInvalido: 'Invalid challenge link',
     diario: 'Daily',
     livre: 'Free',
@@ -334,7 +336,7 @@ function tocarSom(tipo) {
 }
 
 const padrao = () => ({
-  diario: null, diariosPorIdioma: {}, ultimaVitoria: null, histDias: {}, conq: {},
+  versao: 1, diario: null, diariosPorIdioma: {}, ultimaVitoria: null, histDias: {}, conq: {},
   cont: { livre: 0, dificil: 0, blitzMax: 0 }, tempo: 0,
   ajustes: { dalt: false, contraste: false, vib: true, dificil: false, som: true, blitz: false, tam: 5, idioma: 'pt' },
   stats: { jogos: 0, vitorias: 0, seq: 0, melhor: 0, dist: [0, 0, 0, 0, 0, 0] }
@@ -351,7 +353,10 @@ try {
     stats: { ...padrao().stats, ...(lido.stats || {}) }
   };
   if (!['pt', 'misto', 'en'].includes(salvo.ajustes.idioma)) salvo.ajustes.idioma = 'pt';
-} catch {}
+} catch {
+  // Dados ilegíveis: guarda uma cópia antes que o próximo gravar() sobrescreva.
+  try { const bruto = localStorage.getItem(CHAVE); if (bruto) localStorage.setItem(CHAVE + '-corrompido', bruto); } catch {}
+}
 const gravar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(salvo)); } catch {} };
 
 const fmtData = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -804,7 +809,7 @@ function montarCalendario() {
   for (let i = 0; i < primeiroDia; i++) html += '<div class="cal-dia vazio"></div>';
   for (let d = 1; d <= totalDias; d++) {
     const chave = `${ano}-${String(mes + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    const st = salvo.histDias[chave] || '';
+    const v = salvo.histDias[chave], st = v === 'ok' || v === 'err' ? v : '';
     const ehHoje = d === diaHoje ? ' hoje' : '';
     html += `<div class="cal-dia ${st}${ehHoje}" title="${d}/${mes + 1}">${d}</div>`;
   }
@@ -812,7 +817,7 @@ function montarCalendario() {
 }
 
 function mostrarStats() {
-  const s = salvo.stats, m = T(), lang = uiLang(), max = Math.max(1, ...s.dist);
+  const s = salvo.stats, m = T(), lang = uiLang(), max = Math.max(1, ...s.dist.map(n => Number(n) || 0));
   $('#st-jogos').textContent = s.jogos;
   $('#st-vit').textContent = (s.jogos ? Math.round(100 * s.vitorias / s.jogos) : 0) + '%';
   $('#st-seq').textContent = [hoje(), ontem()].includes(salvo.ultimaVitoria) ? s.seq : 0; $('#st-melhor').textContent = s.melhor;
@@ -821,8 +826,8 @@ function mostrarStats() {
   $('#st-media').textContent = s.vitorias ? m.stMedia(lang === 'pt' ? mediaFmt.replace('.', ',') : mediaFmt) : '';
   $('#st-blitz-recorde').textContent = (salvo.cont?.blitzMax || 0) > 0 ? m.stBlitzRecorde(salvo.cont.blitzMax) : '';
   const destaque = modo === 'diario' && jogo.fim && jogo.venceu ? jogo.hist.length - 1 : -1;
-  $('#st-dist').innerHTML = s.dist.map((n, i) => {
-    const pct = s.vitorias ? Math.round(100 * n / s.vitorias) : 0;
+  $('#st-dist').innerHTML = s.dist.map((n0, i) => {
+    const n = Number(n0) || 0, pct = s.vitorias ? Math.round(100 * n / s.vitorias) : 0;
     return `<div class="barra"><span>${i + 1}</span><div class="preench${i === destaque ? ' atual' : ''}" style="width:${Math.max(14, n / max * 100)}%">${n} (${pct}%)</div></div>`;
   }).join('');
   $('#st-tempo').textContent = salvo.tempo ? m.stTempo(fmtDuracao(salvo.tempo)) : '';
@@ -869,9 +874,11 @@ function desafiar() {
   copiarOuPartilhar(location.href.split('#')[0] + '#d=' + token, T().desafioCopiado);
 }
 
+let descarteAte = 0;
 function avancarLivre() {
   const emAndamento = modo === 'livre' && !jogo.fim && jogo.hist.length > 0;
-  if (emAndamento && !confirm(T().descartarConfirm)) return;
+  if (emAndamento && Date.now() > descarteAte) { descarteAte = Date.now() + 3500; toast(`${T().descartarConfirm} ${T().toqueDeNovo}`, 3500); return; }
+  descarteAte = 0;
   const manterBlitz = blitzOn() && jogo.venceu && blitzRestante > 0;
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   iniciar('livre', manterBlitz);
@@ -891,7 +898,11 @@ $('#dlg-fim').addEventListener('close', () => clearInterval(timer));
 
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
-  if (e.key === 'Enter') { e.preventDefault(); tecla('ENTER'); }
+  if (e.key === 'Enter') {
+    const b = e.target.closest?.('button, a');
+    if (b && !b.classList.contains('k')) return; // deixa o botão focado agir
+    e.preventDefault(); tecla('ENTER');
+  }
   else if (e.key === 'Backspace') tecla('BACK');
   else if (e.key === 'Escape') limparLinha();
   else if (e.key === 'ArrowLeft') tecla('LEFT');
